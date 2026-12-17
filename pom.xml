@@ -28,9 +28,9 @@
     <properties>
         <java.version>21</java.version>
         <springdoc.version>2.8.17</springdoc.version>
-        <!-- Vendor integration tests start real databases in Docker. Enable with -Pcontainers. -->
+        <!-- Vendor integration tests start a real database in Docker: -Pcontainers -Dit.vendor=mysql|postgres|mssql|oracle -->
         <skipContainerTests>true</skipContainerTests>
-        <it.groups>mysql,postgres,mssql,oracle</it.groups>
+        <it.vendor>postgres</it.vendor>
     </properties>
 
     <dependencyManagement>
@@ -39,6 +39,12 @@
                 <groupId>com.eurobake</groupId>
                 <artifactId>common</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.eurobake</groupId>
+                <artifactId>common</artifactId>
+                <version>${project.version}</version>
+                <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>org.springdoc</groupId>
@@ -65,7 +71,9 @@
                     <artifactId>maven-failsafe-plugin</artifactId>
                     <configuration>
                         <skipITs>${skipContainerTests}</skipITs>
-                        <groups>${it.groups}</groups>
+                        <systemPropertyVariables>
+                            <it.vendor>${it.vendor}</it.vendor>
+                        </systemPropertyVariables>
                     </configuration>
                     <executions>
                         <execution>
