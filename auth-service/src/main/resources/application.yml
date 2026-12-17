@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: auth-service
+  config:
+    import: classpath:eurobake-common.yml
+  profiles:
+    # Local runs need no database server. Containers pass SPRING_PROFILES_ACTIVE=postgres (or another vendor).
+    default: h2,demo
+
+server:
+  port: ${PORT:8081}
+  shutdown: graceful
+
+eurobake:
+  api-prefix: /api/auth
+  api-description: Employees, sign-in with account lockout, and RS256 tokens published as a JWK Set.
+  security:
+    public-paths:
+      - /api/auth/login
+      - /api/auth/setup
+      - /oauth2/**
+      - /api/auth/v3/api-docs/**
+      - /api/auth/swagger-ui/**
+      - /api/auth/swagger-ui.html
+  auth:
+    issuer: ${JWT_ISSUER:eurobake-auth}
+    token-ttl: ${TOKEN_TTL:8h}
+    service-token-ttl: 15m
+    max-failed-attempts: 3
+    hash-iterations: ${HASH_ITERATIONS:600000}
+    private-key: ${JWT_PRIVATE_KEY:}
+    clients:
+      - id: sales-service
+        secret: ${SALES_CLIENT_SECRET:local-dev-only-sales-secret}
+        scopes: [inventory.write]

@@ -1,0 +1,24 @@
+# Build output
+target/
+dist/
+.angular/
+coverage/
+frontend/src/assets/build-info.json
+
+# Dependencies
+node_modules/
+.yarn/*
+!.yarn/releases
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+
+# Local secrets: copy the .example files and never commit the result
+.env
+deploy/k8s/base/secrets.env
+*.pem
+*.key

@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: inventory-service
+  config:
+    import: classpath:eurobake-common.yml
+  profiles:
+    default: h2,demo
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keys are fetched from the auth service on first use and cached; no shared secret.
+          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8081/oauth2/jwks}
+          issuer-uri: ${JWT_ISSUER:eurobake-auth}
+
+server:
+  port: ${PORT:8082}
+  shutdown: graceful
+
+eurobake:
+  api-prefix: /api/inventory
+  api-description: Products, first-expiry-first-out stock batches, a double-entry stock ledger and idempotent deductions for checkout.
+  security:
+    public-paths:
+      - /api/inventory/v3/api-docs/**
+      - /api/inventory/swagger-ui/**
+      - /api/inventory/swagger-ui.html
+  inventory:
+    expiring-within-days: 3
+    expiry-sweep-cron: "0 5 0 * * *"

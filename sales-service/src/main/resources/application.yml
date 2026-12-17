@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: sales-service
+  config:
+    import: classpath:eurobake-common.yml
+  profiles:
+    default: h2,demo
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8081/oauth2/jwks}
+          issuer-uri: ${JWT_ISSUER:eurobake-auth}
+
+server:
+  port: ${PORT:8083}
+  shutdown: graceful
+
+eurobake:
+  api-prefix: /api/sales
+  api-description: Checkout saga with idempotency keys, cash and card payment processing, refunds, receipts and reports.
+  security:
+    public-paths:
+      - /api/sales/v3/api-docs/**
+      - /api/sales/swagger-ui/**
+      - /api/sales/swagger-ui.html
+  sales:
+    compensation-retry-delay: 60s
+    clients:
+      inventory-url: ${INVENTORY_URL:http://localhost:8082}
+      auth-url: ${AUTH_URL:http://localhost:8081}
+      client-id: sales-service
+      client-secret: ${SALES_CLIENT_SECRET:local-dev-only-sales-secret}
+      connect-timeout: 2s
+      read-timeout: 5s
