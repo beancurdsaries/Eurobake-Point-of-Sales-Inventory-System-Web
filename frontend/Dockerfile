@@ -10,7 +10,7 @@ ENV GIT_COMMIT=${GIT_COMMIT} APP_VERSION=${APP_VERSION}
 RUN yarn build
 
 # Unprivileged variant: runs as uid 101 and listens on 8080, so pods need no root.
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 COPY --from=build /app/dist/maintenance /usr/share/nginx/html/maintenance
