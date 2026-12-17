@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q -pl ${SERVICE} -am package -Ds
  && mkdir /app && cp ${SERVICE}/target/${SERVICE}-*.jar /app/app.jar \
  && cd /app && java -Djarmode=tools -jar app.jar extract --layers --launcher --destination layers
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 ARG SERVICE
 LABEL org.opencontainers.image.title="eurobake-${SERVICE}" \
       org.opencontainers.image.source="https://github.com/beancurdsaries/Eurobake-Point-of-Sales-Inventory-System-Web"
