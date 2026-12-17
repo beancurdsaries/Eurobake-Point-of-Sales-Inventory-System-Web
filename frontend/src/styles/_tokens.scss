@@ -1,0 +1,85 @@
+// Eurobake Heritage design tokens: the red and green of the bakery's sign, buttercream paper,
+// a little gold for highlights. Components read the CSS custom properties, so a theme can
+// change at runtime; SASS maps keep the source of truth in one place.
+@use 'sass:map';
+
+$palette: (
+  'green-900': #0f3a2d,
+  'green-800': #134a39,
+  'green-700': #17573f,
+  'green-600': #1f6b50,
+  'green-200': #cfe4d6,
+  'green-100': #e4f0e8,
+  'green-50': #f1f7f3,
+  'red-700': #9b2c22,
+  'red-600': #b23a2e,
+  'red-100': #fbe3de,
+  'gold-500': #d9a441,
+  'gold-400': #e9bd62,
+  'gold-100': #fcefc8,
+  'cream-50': #faf6ee,
+  'cream-100': #f4ecdc,
+  'cream-200': #e9dfcb,
+  'ink': #1d2a23,
+  'muted': #5c6a62,
+  'white': #ffffff,
+);
+
+$radius: (
+  'sm': 6px,
+  'md': 10px,
+  'lg': 16px,
+  'pill': 999px,
+);
+
+$space: (
+  '1': 4px,
+  '2': 8px,
+  '3': 12px,
+  '4': 16px,
+  '5': 24px,
+  '6': 32px,
+  '7': 48px,
+);
+
+$breakpoints: (
+  'sm': 600px,
+  'md': 900px,
+  'lg': 1200px,
+);
+
+$font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+$font-sans:
+  'Segoe UI',
+  system-ui,
+  -apple-system,
+  'Helvetica Neue',
+  Arial,
+  sans-serif;
+$font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+@function color($name) {
+  @return map.get($palette, $name);
+}
+
+@function space($step) {
+  @return map.get($space, '#{$step}');
+}
+
+@mixin custom-properties {
+  @each $name, $value in $palette {
+    --eb-#{$name}: #{$value};
+  }
+  @each $name, $value in $radius {
+    --eb-radius-#{$name}: #{$value};
+  }
+  @each $name, $value in $space {
+    --eb-space-#{$name}: #{$value};
+  }
+  --eb-font-serif: #{$font-serif};
+  --eb-font-sans: #{$font-sans};
+  --eb-font-mono: #{$font-mono};
+  --eb-shadow-card: 0 1px 2px rgb(29 42 35 / 6%), 0 4px 16px rgb(29 42 35 / 5%);
+  --eb-shadow-pop: 0 12px 40px rgb(15 58 45 / 22%);
+  --eb-focus: 0 0 0 3px #{rgba(map.get($palette, 'gold-400'), 0.6)};
+}

@@ -1,0 +1,102 @@
+@use 'tokens';
+@use 'mixins';
+
+:root {
+  @include tokens.custom-properties;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--eb-cream-50);
+  color: var(--eb-ink);
+  font: 15px/1.5 var(--eb-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--eb-green-900);
+  line-height: 1.2;
+}
+
+h1 {
+  font: 700 clamp(1.6rem, 2.5vw, 2.2rem) / 1.15 var(--eb-font-serif);
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--eb-green-700);
+}
+
+:focus-visible {
+  @include mixins.focus-ring;
+}
+
+.sr-only {
+  @include mixins.visually-hidden;
+}
+
+.muted {
+  color: var(--eb-muted);
+}
+
+.mono {
+  font-family: var(--eb-font-mono);
+  font-size: 0.92em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stack {
+  display: grid;
+  gap: var(--eb-space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eb-space-3);
+}
+
+.spacer {
+  flex: 1;
+}
+
+@include mixins.reduced-motion {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

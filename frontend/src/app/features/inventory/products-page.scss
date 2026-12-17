@@ -1,0 +1,64 @@
+@use 'mixins';
+
+.layout {
+  display: grid;
+  gap: var(--eb-space-5);
+
+  @include mixins.respond-to('lg') {
+    grid-template-columns: minmax(320px, 1fr) 1.4fr;
+    align-items: start;
+  }
+}
+
+.receive {
+  align-items: end;
+  border-bottom: 1px solid var(--eb-cream-100);
+
+  h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+.sub {
+  margin: var(--eb-space-5) var(--eb-space-5) var(--eb-space-2);
+}
+
+.neg {
+  color: var(--eb-red-700);
+}
+
+td small {
+  display: block;
+}
+
+.kind-received,
+.kind-returned {
+  background: var(--eb-green-50);
+  color: var(--eb-green-800);
+}
+
+.kind-sold {
+  background: var(--eb-gold-100);
+  color: #7a5310;
+}
+
+.kind-removed,
+.kind-expired {
+  background: var(--eb-red-100);
+  color: var(--eb-red-700);
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  gap: var(--eb-space-3);
+  min-height: 260px;
+  padding: var(--eb-space-6);
+  color: var(--eb-muted);
+  text-align: center;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,34 @@
+// Printing a receipt prints only the receipt, sized for an 80 mm thermal roll.
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  body.printing-receipt {
+    * {
+      visibility: hidden;
+    }
+
+    .receipt,
+    .receipt * {
+      visibility: visible;
+    }
+
+    .receipt {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 72mm;
+      box-shadow: none;
+      border: none;
+    }
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

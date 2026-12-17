@@ -1,0 +1,49 @@
+// Compiled by Gulp, not Angular: nginx serves this page when the API is down, so it must not
+// depend on the application bundle. It shares the design tokens and mixins with the app.
+@use 'tokens';
+@use 'mixins';
+
+:root {
+  @include tokens.custom-properties;
+}
+
+body {
+  display: grid;
+  min-height: 100vh;
+  margin: 0;
+  place-items: center;
+  background: tokens.color('cream-50');
+  color: tokens.color('ink');
+  font: 16px/1.5 tokens.$font-sans;
+
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: 14px;
+    @include mixins.gingham;
+  }
+}
+
+.card {
+  @include mixins.card(tokens.space(6));
+  max-width: 460px;
+  margin: tokens.space(4);
+  text-align: center;
+}
+
+.mark {
+  margin: 0;
+  color: tokens.color('red-700');
+  font: 700 2rem tokens.$font-serif;
+}
+
+h1 {
+  color: tokens.color('green-900');
+  font: 700 1.4rem tokens.$font-serif;
+}
+
+.hint {
+  color: tokens.color('muted');
+  font-size: 0.9rem;
+}

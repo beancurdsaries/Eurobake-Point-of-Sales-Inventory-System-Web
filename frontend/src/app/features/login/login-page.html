@@ -1,0 +1,74 @@
+<div class="split">
+  <section class="art" aria-hidden="true">
+    <eb-brand class="on-dark" [size]="40" />
+    <div class="copy">
+      <span class="eyebrow">Since the first pandesal</span>
+      <p class="tagline">Fresh from the oven,<br />counted to the last crumb.</p>
+    </div>
+    <eb-loaves />
+  </section>
+
+  <main class="panel-wrap">
+    <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <header>
+        <span class="eyebrow">{{ setupMode() ? 'First setup' : 'Welcome back' }}</span>
+        <h1>{{ setupMode() ? 'Create the administrator' : 'Sign in to Eurobake' }}</h1>
+        @if (setupMode()) {
+          <p class="muted">
+            This installation has no accounts yet. Choose the first administrator's sign-in.
+          </p>
+        }
+      </header>
+
+      @if (reason() === 'expired' && !error()) {
+        <p class="alert alert-info" role="status">Your session ended. Sign in again to continue.</p>
+      }
+      @if (error(); as e) {
+        <p class="alert" role="alert">{{ e.message }}</p>
+      }
+
+      <label class="field">
+        <span>Username</span>
+        <input
+          formControlName="username"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        />
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input
+          formControlName="password"
+          type="password"
+          required
+          [attr.autocomplete]="setupMode() ? 'new-password' : 'current-password'"
+        />
+        @if (setupMode()) {
+          <small>At least 10 characters.</small>
+        }
+        @if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+          <span class="error">Use at least 10 characters.</span>
+        }
+      </label>
+
+      <button class="btn btn-primary btn-block btn-lg" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Please wait…' : setupMode() ? 'Create administrator' : 'Sign in' }}
+      </button>
+
+      @if (!setupMode()) {
+        <aside class="demo" aria-label="Demo accounts">
+          <span class="badge badge-warn">DEMO</span>
+          <span class="muted">Try the sample bakery:</span>
+          <button type="button" class="btn btn-soft btn-sm" (click)="fillDemo('admin')">
+            Administrator
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" (click)="fillDemo('cashier')">
+            Cashier
+          </button>
+        </aside>
+      }
+    </form>
+  </main>
+</div>

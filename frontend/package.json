@@ -1,0 +1,40 @@
+{
+  "name": "eurobake-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "ng": "ng",
+    "gulp": "gulp",
+    "start": "gulp buildInfo && ng serve",
+    "prebuild": "gulp",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\" gulpfile.mjs",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" gulpfile.mjs"
+  },
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "gulp": "^5",
+    "gulp-sass": "^6",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "sass": "^1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

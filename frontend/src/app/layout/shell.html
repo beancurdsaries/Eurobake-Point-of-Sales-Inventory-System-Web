@@ -1,0 +1,69 @@
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button
+    type="button"
+    class="btn btn-ghost menu-toggle"
+    (click)="menuOpen.set(!menuOpen())"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="sidebar"
+    aria-label="Menu"
+  >
+    <eb-icon name="menu" />
+  </button>
+  <a routerLink="/" class="home" aria-label="Eurobake home"><eb-brand [size]="30" /></a>
+  <span class="spacer"></span>
+  <time class="clock muted" [attr.datetime]="now().toISOString()">{{
+    now() | date: 'EEE, MMM d · h:mm a'
+  }}</time>
+  @if (session.user(); as user) {
+    <span class="who">
+      <strong>{{ user.username }}</strong>
+      <span class="badge" [class.badge-warn]="user.role === 'ADMIN'">{{
+        user.role === 'ADMIN' ? 'Administrator' : 'Cashier'
+      }}</span>
+    </span>
+  }
+</header>
+
+<div class="layout">
+  <nav id="sidebar" class="sidebar" [class.open]="menuOpen()" aria-label="Main">
+    <ul>
+      @for (item of nav(); track item.path) {
+        <li>
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            ariaCurrentWhenActive="page"
+          >
+            <eb-icon [name]="item.icon" />
+            <span>{{ item.label }}</span>
+            @if (item.icon === 'alert' && alertCount() > 0) {
+              <span class="count" aria-label="{{ alertCount() }} alerts">{{ alertCount() }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+    <ul class="bottom">
+      <li>
+        <a routerLink="/settings" routerLinkActive="active"
+          ><eb-icon name="settings" /><span>Account settings</span></a
+        >
+      </li>
+      <li>
+        <button type="button" (click)="logout()">
+          <eb-icon name="logout" /><span>Log out</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+  @if (menuOpen()) {
+    <div class="scrim" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <main id="main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

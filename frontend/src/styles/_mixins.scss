@@ -1,0 +1,50 @@
+@use 'sass:map';
+@use 'tokens';
+
+/// Media query by named breakpoint: @include respond-to('md') { ... }
+@mixin respond-to($name) {
+  $width: map.get(tokens.$breakpoints, $name);
+  @if not $width {
+    @error 'Unknown breakpoint #{$name}';
+  }
+  @media (min-width: $width) {
+    @content;
+  }
+}
+
+@mixin card($padding: tokens.space(5)) {
+  background: var(--eb-white);
+  border: 1px solid var(--eb-cream-200);
+  border-radius: var(--eb-radius-lg);
+  box-shadow: var(--eb-shadow-card);
+  padding: $padding;
+}
+
+@mixin focus-ring {
+  outline: none;
+  box-shadow: var(--eb-focus);
+}
+
+/// The checked tablecloth trim from the desktop app's banners.
+@mixin gingham($a: tokens.color('green-800'), $b: tokens.color('green-600'), $size: 10px) {
+  background-color: $a;
+  background-image:
+    linear-gradient(90deg, rgba($b, 0.7) 50%, transparent 50%),
+    linear-gradient(rgba($b, 0.7) 50%, transparent 50%);
+  background-size: ($size * 2) ($size * 2);
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

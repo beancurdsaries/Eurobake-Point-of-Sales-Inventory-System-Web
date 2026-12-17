@@ -1,0 +1,119 @@
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">{{ session.isAdmin() ? 'Administrator' : 'Cashier' }}</span>
+    <h1>
+      Good {{ now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'evening' }},
+      {{ session.user()?.username }}
+    </h1>
+    <p>
+      {{
+        session.isAdmin()
+          ? 'Here is how the bakery is doing this week.'
+          : 'The register is ready for the next customer.'
+      }}
+    </p>
+    <div class="row actions">
+      <a routerLink="/pos" class="btn btn-gold"><eb-icon name="pos" [size]="18" /> Open register</a>
+      <a routerLink="/inventory" class="btn btn-soft">Products & stock</a>
+    </div>
+  </div>
+  <eb-loaves class="art" />
+</section>
+
+@if (session.isAdmin()) {
+  <section class="kpis" aria-label="Today">
+    <div class="kpi">
+      <span class="label">Sales today</span
+      ><span class="value">{{ today()?.revenue ?? 0 | peso }}</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Orders today</span><span class="value">{{ today()?.orders ?? 0 }}</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Last 7 days</span
+      ><span class="value">{{ week()?.revenue ?? 0 | peso }}</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Average ticket</span
+      ><span class="value">{{ week()?.averageTicket ?? 0 | peso }}</span>
+    </div>
+  </section>
+}
+
+<div class="grid">
+  @if (session.isAdmin()) {
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Sales, last 7 days</h2>
+        <span class="spacer"></span
+        ><a routerLink="/reports" class="btn btn-ghost btn-sm"
+          >Reports <eb-icon name="arrow" [size]="16"
+        /></a>
+      </div>
+      <div class="panel-body">
+        @if (chart().length) {
+          <eb-bar-chart [points]="chart()" caption="Revenue per day for the last seven days" />
+        } @else {
+          <p class="empty">Loading…</p>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Stock alerts</h2>
+      <span class="spacer"></span>
+      <a routerLink="/inventory/alerts" class="btn btn-ghost btn-sm"
+        >All alerts <eb-icon name="arrow" [size]="16"
+      /></a>
+    </div>
+    @if (alerts(); as a) {
+      <ul class="alerts">
+        @for (p of a.lowStock.slice(0, 4); track p.id) {
+          <li>
+            <span class="badge badge-danger">Low</span> {{ p.name }}
+            <span class="muted">{{ p.onHand }} left, minimum {{ p.criticalLevel }}</span>
+          </li>
+        }
+        @for (b of a.expiringSoon.slice(0, 4); track b.id) {
+          <li>
+            <span class="badge badge-warn">Expiring</span> {{ b.productName }}
+            <span class="muted">{{ b.quantity }} units, {{ b.expiresOn | date: 'EEE d MMM' }}</span>
+          </li>
+        }
+        @if (!a.lowStock.length && !a.expiringSoon.length) {
+          <li class="muted">All stock is healthy.</li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">Loading…</p>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Recent orders</h2>
+      <span class="spacer"></span
+      ><a routerLink="/orders" class="btn btn-ghost btn-sm"
+        >All orders <eb-icon name="arrow" [size]="16"
+      /></a>
+    </div>
+    <table class="table">
+      <tbody>
+        @for (o of recent(); track o.id) {
+          <tr class="clickable" [routerLink]="['/orders', o.id]" tabindex="0">
+            <td>#{{ o.id }}</td>
+            <td class="muted">{{ o.createdAt | date: 'd MMM, h:mm a' }}</td>
+            <td>{{ o.method === 'CARD' ? 'Card' : 'Cash' }}</td>
+            <td class="num">{{ o.total | peso }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="empty">No orders yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>

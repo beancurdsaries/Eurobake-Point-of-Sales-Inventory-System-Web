@@ -1,0 +1,341 @@
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Point of sale</span>
+    <h1>Register</h1>
+  </div>
+  <span class="spacer"></span>
+  <p class="keys muted"><kbd>F2</kbd> Search <kbd>F4</kbd> Cash <kbd>F9</kbd> Checkout</p>
+</div>
+
+<div class="register">
+  <!-- Stock -->
+  <section class="panel stock" aria-labelledby="stock-title">
+    <div class="panel-head">
+      <h2 id="stock-title">Available stock</h2>
+      <span class="spacer"></span>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        (click)="refresh()"
+        aria-label="Refresh stock"
+      >
+        <eb-icon name="refresh" [size]="16" />
+      </button>
+    </div>
+    <div class="panel-body search">
+      <label class="field">
+        <span class="sr-only">Search products</span>
+        <input
+          #searchBox
+          type="search"
+          class="input"
+          placeholder="Search products…"
+          autocomplete="off"
+          [value]="query()"
+          (input)="search($any($event.target).value)"
+          (keydown.enter)="batches().length === 1 && add(batches()[0])"
+        />
+      </label>
+    </div>
+    <div class="table-wrap list">
+      <table class="table">
+        <caption class="sr-only">
+          Batches that can be sold today, soonest expiry first
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col" class="num">Stock</th>
+            <th scope="col">Expires</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of batches(); track batch.id) {
+            <tr
+              class="clickable"
+              tabindex="0"
+              [class.selected]="selected()?.id === batch.id"
+              (click)="choose(batch)"
+              (dblclick)="add(batch)"
+              (keydown.enter)="add(batch)"
+              (keydown.space)="choose(batch)"
+            >
+              <td>{{ batch.productName }}</td>
+              <td class="num">{{ batch.unitPrice | peso }}</td>
+              <td class="num">{{ batch.quantity }}</td>
+              <td>
+                {{ batch.expiresOn | date: 'd MMM' }}
+                @if (batch.daysLeft <= 1) {
+                  <span class="badge badge-danger">Last day</span>
+                } @else if (batch.daysLeft <= 3) {
+                  <span class="badge badge-warn">{{ batch.daysLeft }} days</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">
+                {{ loading() ? 'Loading stock…' : 'No sellable stock matches.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="panel-body add">
+      <div class="chosen">
+        @if (selected(); as b) {
+          <strong>{{ b.productName }}</strong>
+          <span class="muted"
+            >{{ b.unitPrice | peso }} · expires {{ b.expiresOn | date: 'd MMM' }}</span
+          >
+        } @else {
+          <span class="muted">Select a batch, or double-click to add one.</span>
+        }
+      </div>
+      <label class="field qty">
+        <span>Qty</span>
+        <input type="number" min="1" step="1" [(ngModel)]="quantity" (keydown.enter)="add()" />
+      </label>
+      <button type="button" class="btn btn-primary" (click)="add()" [disabled]="!selected()">
+        <eb-icon name="plus" [size]="18" /> Add
+      </button>
+    </div>
+  </section>
+
+  <!-- Order and payment -->
+  <section class="panel order" aria-labelledby="order-title">
+    <div class="panel-head">
+      <h2 id="order-title">Current order</h2>
+      <span class="muted">{{ cart.itemCount() }} items</span>
+      <span class="spacer"></span>
+      <button
+        type="button"
+        class="btn btn-danger btn-sm"
+        (click)="clear()"
+        [disabled]="cart.empty()"
+      >
+        Clear
+      </button>
+    </div>
+    <div class="table-wrap lines">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="num">Qty</th>
+            <th scope="col" class="num">Total</th>
+            <th><span class="sr-only">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of cart.lines(); track line.batchId) {
+            <tr>
+              <td>
+                {{ line.productName }}<br /><small class="muted"
+                  >{{ line.unitPrice / 100 | peso }} · exp
+                  {{ line.expiresOn | date: 'd MMM' }}</small
+                >
+              </td>
+              <td class="num">
+                <input
+                  class="input qty-input"
+                  type="number"
+                  min="0"
+                  [max]="line.available"
+                  [value]="line.quantity"
+                  (change)="setQuantity(line.batchId, $any($event.target).value)"
+                  [attr.aria-label]="'Quantity of ' + line.productName"
+                />
+              </td>
+              <td class="num">{{ (line.unitPrice * line.quantity) / 100 | peso }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="cart.remove(line.batchId)"
+                  [attr.aria-label]="'Remove ' + line.productName"
+                >
+                  <eb-icon name="trash" [size]="16" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">The order is empty.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-body pay">
+      <div class="due">
+        <span>Total due</span>
+        <output class="amount" aria-live="polite">{{ cart.total() / 100 | peso }}</output>
+      </div>
+
+      <div class="tabs" role="group" aria-label="Payment method">
+        <button
+          type="button"
+          [attr.aria-pressed]="method() === 'CASH'"
+          (click)="method.set('CASH')"
+        >
+          <eb-icon name="cash" [size]="16" /> Cash
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="method() === 'CARD'"
+          (click)="method.set('CARD')"
+        >
+          <eb-icon name="card" [size]="16" /> Card
+        </button>
+      </div>
+
+      @if (method() === 'CASH') {
+        <div class="cash">
+          <label class="field">
+            <span>Cash received</span>
+            <input
+              #cashBox
+              class="amount-input"
+              inputmode="decimal"
+              placeholder="0.00"
+              autocomplete="off"
+              [value]="cashText()"
+              (input)="cashText.set($any($event.target).value)"
+              (keydown.enter)="checkout()"
+            />
+          </label>
+          <div class="field">
+            <span>Change</span>
+            <output class="input change" [class.short]="cashText() && change() === null">
+              {{ change() === null ? (cashText() ? 'Not enough' : '—') : (change()! / 100 | peso) }}
+            </output>
+          </div>
+          <div class="quick">
+            <button
+              type="button"
+              class="btn btn-soft btn-sm"
+              (click)="exactCash()"
+              [disabled]="cart.empty()"
+            >
+              Exact
+            </button>
+            @for (note of [100, 200, 500, 1000]; track note) {
+              <button type="button" class="btn btn-soft btn-sm" (click)="quickCash(note)">
+                ₱{{ note }}
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="card-form">
+          <label class="field number">
+            <span
+              >Card number
+              @if (cardBrand()) {
+                <em class="muted">· {{ cardBrand() }}</em>
+              }
+            </span>
+            <input
+              inputmode="numeric"
+              autocomplete="cc-number"
+              placeholder="4242 4242 4242 4242"
+              [value]="card().number"
+              (input)="updateCard('number', $any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>Expiry</span>
+            <input
+              inputmode="numeric"
+              autocomplete="cc-exp"
+              placeholder="MM/YY"
+              [value]="card().expiry"
+              (input)="updateCard('expiry', $any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>CVC</span>
+            <input
+              inputmode="numeric"
+              autocomplete="cc-csc"
+              placeholder="123"
+              [value]="card().cvc"
+              (input)="updateCard('cvc', $any($event.target).value)"
+            />
+          </label>
+          <details class="test-cards">
+            <summary>Simulated gateway test cards</summary>
+            <ul>
+              @for (t of testCards; track t.number) {
+                <li>
+                  <button type="button" class="link" (click)="useTestCard(t.number)">
+                    {{ t.number }}
+                  </button>
+                  {{ t.outcome }}
+                </li>
+              }
+            </ul>
+          </details>
+        </div>
+      }
+
+      @if (error(); as e) {
+        <div class="alert" role="alert">
+          {{ e.message }}
+          @if (e.network) {
+            <br /><small>Press Checkout again: the server will not charge twice.</small>
+          }
+          @if (e.traceId) {
+            <br /><small
+              >Trace id <span class="mono">{{ e.traceId }}</span></small
+            >
+          }
+        </div>
+      }
+
+      <button
+        type="button"
+        class="btn btn-primary btn-lg btn-block"
+        (click)="checkout()"
+        [disabled]="!canCheckout()"
+      >
+        {{ busy() ? 'Processing…' : 'Checkout ' + (cart.total() / 100 | peso) }}
+      </button>
+      @if (lastOrder(); as o) {
+        <p class="last muted">
+          Last sale <a [routerLink]="['/orders', o.id]">#{{ o.id }}</a> · {{ o.total | peso }}
+        </p>
+      }
+    </div>
+  </section>
+</div>
+
+<dialog #receiptDialog class="modal" aria-labelledby="receipt-title" (close)="searchBox.focus()">
+  <header class="no-print">
+    <h2 id="receipt-title">Payment complete</h2>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="closeReceipt()" aria-label="Close">
+      <eb-icon name="close" />
+    </button>
+  </header>
+  <div class="body">
+    @if (lastOrder(); as o) {
+      @if (o.payment?.method === 'CASH') {
+        <p class="change-callout">
+          Change due <strong>{{ o.payment?.change | peso }}</strong>
+        </p>
+      }
+      <eb-receipt [order]="o" />
+    }
+  </div>
+  <footer class="no-print">
+    <button type="button" class="btn btn-soft" (click)="print()">
+      <eb-icon name="print" [size]="18" /> Print receipt
+    </button>
+    <button type="button" class="btn btn-primary" (click)="closeReceipt()">Next customer</button>
+  </footer>
+</dialog>

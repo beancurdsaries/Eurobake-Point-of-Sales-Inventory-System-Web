@@ -3,7 +3,7 @@ target/
 dist/
 .angular/
 coverage/
-frontend/src/assets/build-info.json
+frontend/public/build-info.json
 
 # Dependencies
 node_modules/
