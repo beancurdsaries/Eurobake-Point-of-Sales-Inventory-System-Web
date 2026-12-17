@@ -1,0 +1,47 @@
+# The register is busiest at breakfast and merienda: checkout and stock lookups scale out on CPU.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sales-service
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: sales-service }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: inventory-service
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: inventory-service }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+---
+# API pods accept traffic only from the web tier and from each other (sales calls inventory and
+# auth; inventory and sales fetch signing keys from auth). Databases have their own policies.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-ingress
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/component: api }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: web } }
+        - podSelector: { matchLabels: { app.kubernetes.io/component: api } }
+      ports:
+        - { port: 8080 }

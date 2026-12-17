@@ -1,0 +1,114 @@
+# The whole bakery on one machine: docker compose up --build, then open http://localhost:8080
+# Each service owns its database. Auth and sales run on PostgreSQL, inventory on MySQL, to show
+# that the same code runs on either. Overrides swap in SQL Server or Oracle, or add monitoring:
+#   docker compose -f docker-compose.yml -f deploy/compose/mssql.yml up --build
+#   docker compose -f docker-compose.yml -f deploy/compose/oracle.yml up --build
+#   docker compose -f docker-compose.yml -f deploy/compose/monitoring.yml up --build
+# Passwords below are local-only defaults; set them in a .env file (see .env.example) to change them.
+name: eurobake
+
+x-service: &service
+  restart: unless-stopped
+  environment: &service-env
+    LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+    JWT_ISSUER: eurobake-auth
+    AUTH_JWKS_URI: http://auth-service:8080/oauth2/jwks
+    SALES_CLIENT_SECRET: ${SALES_CLIENT_SECRET:-local-compose-sales-secret}
+    TZ: Asia/Manila
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-local-postgres-admin}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-local-auth-db}
+      SALES_DB_PASSWORD: ${SALES_DB_PASSWORD:-local-sales-db}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-mysql-root}
+      MYSQL_DATABASE: eurobake_inventory
+      MYSQL_USER: inventory
+      MYSQL_PASSWORD: ${INVENTORY_DB_PASSWORD:-local-inventory-db}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      retries: 30
+
+  auth-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: auth-service } }
+    image: eurobake/auth-service:local
+    environment:
+      <<: *service-env
+      SPRING_PROFILES_ACTIVE: postgres,demo
+      DB_HOST: postgres
+      DB_NAME: eurobake_auth
+      DB_USER: auth
+      DB_PASSWORD: ${AUTH_DB_PASSWORD:-local-auth-db}
+      # PKCS#8 PEM. Without one the service makes a new key at each start, which signs everyone out.
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  inventory-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: inventory-service } }
+    image: eurobake/inventory-service:local
+    environment:
+      <<: *service-env
+      SPRING_PROFILES_ACTIVE: mysql,demo
+      DB_HOST: mysql
+      DB_NAME: eurobake_inventory
+      DB_USER: inventory
+      DB_PASSWORD: ${INVENTORY_DB_PASSWORD:-local-inventory-db}
+    depends_on:
+      mysql: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+
+  sales-service:
+    <<: *service
+    build: { context: ., args: { SERVICE: sales-service } }
+    image: eurobake/sales-service:local
+    environment:
+      <<: *service-env
+      SPRING_PROFILES_ACTIVE: postgres,demo
+      DB_HOST: postgres
+      DB_NAME: eurobake_sales
+      DB_USER: sales
+      DB_PASSWORD: ${SALES_DB_PASSWORD:-local-sales-db}
+      AUTH_URL: http://auth-service:8080
+      INVENTORY_URL: http://inventory-service:8080
+    depends_on:
+      postgres: { condition: service_healthy }
+      inventory-service: { condition: service_healthy }
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-local}
+    image: eurobake/web:local
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      - auth-service
+      - inventory-service
+      - sales-service
+
+volumes:
+  postgres-data:
+  mysql-data:

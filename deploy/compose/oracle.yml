@@ -1,0 +1,31 @@
+# Moves the inventory database to Oracle Database 23ai Free:
+#   docker compose -f docker-compose.yml -f deploy/compose/oracle.yml up --build
+services:
+  oracle:
+    # Pinned: newer faststart tags fail with ORA-01157 on Docker Desktop's overlay storage.
+    image: gvenzl/oracle-free:23.7-slim-faststart
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:-local-oracle-admin}
+      APP_USER: inventory
+      APP_USER_PASSWORD: ${INVENTORY_DB_PASSWORD:-local-inventory-db}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+
+  inventory-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: oracle,demo
+      DB_HOST: oracle
+      DB_PORT: 1521
+      DB_NAME: FREEPDB1
+      DB_USER: inventory
+    depends_on:
+      oracle: { condition: service_healthy }
+
+volumes:
+  oracle-data:

@@ -39,7 +39,7 @@ export function maintenanceStyles() {
 }
 
 export function maintenancePage() {
-  return src('maintenance/*.html').pipe(dest('dist/maintenance'));
+  return src('maintenance/*.{html,json}').pipe(dest('dist/maintenance'));
 }
 
 export const maintenance = parallel(maintenanceStyles, maintenancePage);

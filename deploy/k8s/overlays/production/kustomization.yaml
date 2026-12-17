@@ -1,0 +1,36 @@
+# kubectl apply -k deploy/k8s/overlays/production
+# Published images, no demo data, more replicas and a real host name with TLS.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - { name: eurobake/auth-service, newName: ghcr.io/beancurdsaries/eurobake-auth-service, newTag: "1.0.0" }
+  - { name: eurobake/inventory-service, newName: ghcr.io/beancurdsaries/eurobake-inventory-service, newTag: "1.0.0" }
+  - { name: eurobake/sales-service, newName: ghcr.io/beancurdsaries/eurobake-sales-service, newTag: "1.0.0" }
+  - { name: eurobake/web, newName: ghcr.io/beancurdsaries/eurobake-web, newTag: "1.0.0" }
+configMapGenerator:
+  - name: eurobake-config
+    behavior: merge
+    literals:
+      - AUTH_PROFILES=postgres
+      - INVENTORY_PROFILES=mysql
+      - SALES_PROFILES=postgres
+      - TRACING_SAMPLE_RATE=0.05
+replicas:
+  - { name: web, count: 3 }
+  - { name: auth-service, count: 3 }
+patches:
+  - target: { kind: Ingress, name: eurobake }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: pos.eurobake.example
+      - op: add
+        path: /spec/tls
+        value:
+          - hosts: [pos.eurobake.example]
+            secretName: eurobake-tls
+      - op: add
+        path: /metadata/annotations/cert-manager.io~1cluster-issuer
+        value: letsencrypt

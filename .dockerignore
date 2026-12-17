@@ -1,0 +1,13 @@
+**/target
+**/node_modules
+frontend/.angular
+frontend/dist
+frontend/public/build-info.json
+.git
+.idea
+.vscode
+*.iml
+.env
+deploy/k8s/base/secrets.env
+**/*.pem
+**/*.key
