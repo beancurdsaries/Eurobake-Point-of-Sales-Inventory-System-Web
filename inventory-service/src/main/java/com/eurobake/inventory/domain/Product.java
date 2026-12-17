@@ -1,6 +1,8 @@
 package com.eurobake.inventory.domain;
 
+import com.eurobake.common.persistence.MoneyConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -9,7 +11,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -29,6 +30,7 @@ public class Product {
     private String name;
 
     @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal unitPrice;
 
     @Column(name = "critical_level", nullable = false)

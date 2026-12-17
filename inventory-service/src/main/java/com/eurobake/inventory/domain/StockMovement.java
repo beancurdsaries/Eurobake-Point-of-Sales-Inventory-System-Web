@@ -1,6 +1,8 @@
 package com.eurobake.inventory.domain;
 
+import com.eurobake.common.persistence.MoneyConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -11,7 +13,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -46,6 +47,7 @@ public class StockMovement {
 
     /** Price per unit at the time of sale; empty for other kinds. */
     @Column(name = "unit_price", precision = 12, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal unitPrice;
 
     /** The checkout request id for sales and returns. */

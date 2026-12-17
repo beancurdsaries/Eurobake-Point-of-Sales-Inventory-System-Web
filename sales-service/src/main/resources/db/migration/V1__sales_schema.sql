@@ -20,7 +20,7 @@ CREATE TABLE sales_order (
     CONSTRAINT ck_sales_order_status CHECK (status IN ('PENDING', 'PAID', 'FAILED', 'REFUNDED')),
     CONSTRAINT ck_sales_order_stock CHECK (stock_state IN ('NONE', 'HELD', 'RELEASED', 'RELEASE_PENDING')),
     CONSTRAINT ck_sales_order_total CHECK (total >= 0)
-);
+) ${segment};
 
 CREATE INDEX ix_sales_order_created ON sales_order (created_at, status);
 CREATE INDEX ix_sales_order_cashier ON sales_order (cashier_username, created_at);
@@ -38,7 +38,7 @@ CREATE TABLE order_line (
     line_total DECIMAL(14, 2) NOT NULL,
     CONSTRAINT fk_order_line_order FOREIGN KEY (order_id) REFERENCES sales_order (id),
     CONSTRAINT ck_order_line_quantity CHECK (quantity > 0)
-);
+) ${segment};
 
 CREATE INDEX ix_order_line_order ON order_line (order_id);
 CREATE INDEX ix_order_line_product ON order_line (product_id);
@@ -63,13 +63,13 @@ CREATE TABLE payment (
     CONSTRAINT ck_payment_method CHECK (method IN ('CASH', 'CARD')),
     CONSTRAINT ck_payment_status CHECK (status IN ('CAPTURED', 'REFUNDED')),
     CONSTRAINT ck_payment_change CHECK (change_due IS NULL OR change_due >= 0)
-);
+) ${segment};
 
 CREATE TABLE activity_log (
     id ${id},
     actor VARCHAR(64) NOT NULL,
     activity VARCHAR(512) NOT NULL,
     created_at ${ts} NOT NULL
-);
+) ${segment};
 
 CREATE INDEX ix_activity_log_created ON activity_log (created_at);

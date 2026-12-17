@@ -1,7 +1,9 @@
 package com.eurobake.sales.domain;
 
+import com.eurobake.common.persistence.MoneyConverter;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -14,7 +16,6 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -55,6 +56,7 @@ public class SalesOrder {
     private StockState stockState = StockState.NONE;
 
     @Column(nullable = false, precision = 14, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal total = BigDecimal.ZERO.setScale(2);
 
     @Column(name = "item_count", nullable = false)

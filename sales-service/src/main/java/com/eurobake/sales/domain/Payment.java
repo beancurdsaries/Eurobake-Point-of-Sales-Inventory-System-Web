@@ -1,8 +1,10 @@
 package com.eurobake.sales.domain;
 
+import com.eurobake.common.persistence.MoneyConverter;
 import com.eurobake.sales.payment.PaymentMethod;
 import com.eurobake.sales.payment.PaymentProcessor.ChargeResult;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,7 +15,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -44,12 +45,15 @@ public class Payment {
     private Status status;
 
     @Column(nullable = false, precision = 14, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal amount;
 
     @Column(precision = 14, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal tendered;
 
     @Column(name = "change_due", precision = 14, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal changeDue;
 
     @Column(name = "card_brand", length = 16)

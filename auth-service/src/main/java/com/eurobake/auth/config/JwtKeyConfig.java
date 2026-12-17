@@ -43,7 +43,9 @@ public class JwtKeyConfig {
             generator.initialize(2048);
             privateKey = (RSAPrivateCrtKey) generator.generateKeyPair().getPrivate();
         } else {
+            // Accepts a PEM file's text, or the same text on one line with literal \n (as .env files hold it).
             String base64 = properties.privateKey()
+                    .replace("\\n", "\n")
                     .replaceAll("-----(BEGIN|END) PRIVATE KEY-----", "")
                     .replaceAll("\\s", "");
             privateKey = (RSAPrivateCrtKey) KeyFactory.getInstance("RSA")

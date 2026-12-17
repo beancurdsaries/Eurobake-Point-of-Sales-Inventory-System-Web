@@ -1,6 +1,8 @@
 package com.eurobake.sales.domain;
 
+import com.eurobake.common.persistence.MoneyConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -9,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -42,9 +43,11 @@ public class OrderLine {
     private int quantity;
 
     @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal unitPrice;
 
     @Column(name = "line_total", nullable = false, precision = 14, scale = 2)
+    @Convert(converter = MoneyConverter.class)
     private BigDecimal lineTotal;
 
     protected OrderLine() {

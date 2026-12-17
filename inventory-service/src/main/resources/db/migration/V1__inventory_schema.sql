@@ -12,7 +12,7 @@ CREATE TABLE product (
     CONSTRAINT ck_product_price CHECK (unit_price > 0),
     CONSTRAINT ck_product_critical CHECK (critical_level >= 0),
     CONSTRAINT ck_product_status CHECK (status IN ('ACTIVE', 'ARCHIVED'))
-);
+) ${segment};
 
 CREATE TABLE stock_batch (
     id ${id},
@@ -25,7 +25,7 @@ CREATE TABLE stock_batch (
     CONSTRAINT fk_stock_batch_product FOREIGN KEY (product_id) REFERENCES product (id),
     CONSTRAINT ck_stock_batch_quantity CHECK (quantity >= 0),
     CONSTRAINT ck_stock_batch_dates CHECK (expires_on > received_on)
-);
+) ${segment};
 
 -- Serves the first-expiry-first-out lookups and the expiry sweep.
 CREATE INDEX ix_stock_batch_expiry ON stock_batch (expires_on, product_id);
@@ -44,7 +44,7 @@ CREATE TABLE stock_movement (
     CONSTRAINT fk_movement_product FOREIGN KEY (product_id) REFERENCES product (id),
     CONSTRAINT fk_movement_batch FOREIGN KEY (batch_id) REFERENCES stock_batch (id),
     CONSTRAINT ck_movement_kind CHECK (kind IN ('RECEIVED', 'REMOVED', 'SOLD', 'RETURNED', 'EXPIRED'))
-);
+) ${segment};
 
 CREATE INDEX ix_movement_reference ON stock_movement (reference, kind);
 CREATE INDEX ix_movement_product_time ON stock_movement (product_id, created_at);
@@ -59,13 +59,13 @@ CREATE TABLE stock_deduction (
     version ${bigint} DEFAULT 0 NOT NULL,
     CONSTRAINT uq_stock_deduction_request UNIQUE (request_id),
     CONSTRAINT ck_stock_deduction_status CHECK (status IN ('APPLIED', 'REVERSED'))
-);
+) ${segment};
 
 CREATE TABLE activity_log (
     id ${id},
     actor VARCHAR(64) NOT NULL,
     activity VARCHAR(512) NOT NULL,
     created_at ${ts} NOT NULL
-);
+) ${segment};
 
 CREATE INDEX ix_activity_log_created ON activity_log (created_at);

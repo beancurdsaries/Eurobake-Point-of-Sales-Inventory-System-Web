@@ -1,5 +1,6 @@
 -- One script for PostgreSQL, MySQL, SQL Server, Oracle and H2.
--- ${id}, ${bigint} and ${ts} are Flyway placeholders filled in per vendor (see eurobake-common.yml).
+-- ${id}, ${bigint}, ${ts} and ${segment} are Flyway placeholders filled in per vendor (see eurobake-common.yml).
+-- ${segment} gives Oracle tables their storage up front, so SERIALIZABLE transactions can insert first rows.
 CREATE TABLE employee (
     id ${id},
     username VARCHAR(64) NOT NULL,
@@ -15,13 +16,13 @@ CREATE TABLE employee (
     CONSTRAINT ck_employee_role CHECK (user_role IN ('ADMIN', 'STAFF')),
     CONSTRAINT ck_employee_status CHECK (status IN ('ACTIVE', 'BLOCKED')),
     CONSTRAINT ck_employee_attempts CHECK (failed_attempts >= 0)
-);
+) ${segment};
 
 CREATE TABLE activity_log (
     id ${id},
     actor VARCHAR(64) NOT NULL,
     activity VARCHAR(512) NOT NULL,
     created_at ${ts} NOT NULL
-);
+) ${segment};
 
 CREATE INDEX ix_activity_log_created ON activity_log (created_at);

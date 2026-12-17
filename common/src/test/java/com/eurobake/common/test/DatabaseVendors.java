@@ -30,7 +30,7 @@ public final class DatabaseVendors {
             case "mysql" -> new MySQLContainer<>("mysql:8.4");
             case "postgres" -> new PostgreSQLContainer<>("postgres:17-alpine");
             case "mssql" -> new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest").acceptLicense();
-            case "oracle" -> new OracleContainer("gvenzl/oracle-free:23-slim-faststart");
+            case "oracle" -> new OracleContainer("gvenzl/oracle-free:23.7-slim-faststart");
             default -> throw new IllegalArgumentException("Unknown it.vendor " + vendor());
         };
     }
