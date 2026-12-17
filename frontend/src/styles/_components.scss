@@ -323,19 +323,24 @@ dialog.modal {
     backdrop-filter: blur(2px);
   }
 
-  header,
-  footer {
+  // Only the dialog's own bars: a receipt shown inside has its own header and footer.
+  > header,
+  > form > header,
+  > footer,
+  > form > footer {
     display: flex;
     align-items: center;
     gap: var(--eb-space-3);
     padding: var(--eb-space-4) var(--eb-space-5);
   }
 
-  header {
+  > header,
+  > form > header {
     border-bottom: 1px solid var(--eb-cream-100);
   }
 
-  footer {
+  > footer,
+  > form > footer {
     justify-content: flex-end;
     border-top: 1px solid var(--eb-cream-100);
     background: var(--eb-cream-50);

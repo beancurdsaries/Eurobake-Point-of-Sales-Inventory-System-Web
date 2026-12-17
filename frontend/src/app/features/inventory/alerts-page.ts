@@ -116,7 +116,10 @@ import { PesoPipe } from '../../shared/peso.pipe';
       <section class="panel wide">
         <div class="panel-head">
           <h2>Expired and written off</h2>
-          <span class="muted">Batches are written off automatically each night at midnight.</span>
+          <span class="muted"
+            >Batches are written off automatically just after midnight, and whenever the service
+            starts.</span
+          >
         </div>
         <table class="table">
           <thead>

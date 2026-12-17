@@ -239,7 +239,15 @@ export class PosPage {
     } else if (event.key === 'F4') {
       event.preventDefault();
       this.method.set('CASH');
-      setTimeout(() => this.cashBox()?.nativeElement.focus());
+      // Focus at once when the cash field is showing, so keys typed right after F4 land in it;
+      // after switching from card it appears on the next render.
+      const box = this.cashBox();
+      if (box) {
+        box.nativeElement.focus();
+        box.nativeElement.select();
+      } else {
+        setTimeout(() => this.cashBox()?.nativeElement.focus());
+      }
     } else if (event.key === 'F9') {
       event.preventDefault();
       this.checkout();
