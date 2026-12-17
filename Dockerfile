@@ -3,7 +3,7 @@
 #   docker build --build-arg SERVICE=sales-service -t eurobake/sales-service .
 ARG SERVICE=auth-service
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 ARG SERVICE
 WORKDIR /src
 # POMs first, so dependency downloads stay cached until a POM changes.
