@@ -83,6 +83,7 @@ public class StockMovement {
 
     public static StockMovement removed(StockBatch batch, int units, String actor, String reason, Instant at) {
         StockMovement m = new StockMovement(batch, Kind.REMOVED, -units, actor, at);
+        m.unitPrice = batch.getProduct().getUnitPrice(); // the value lost, at the price in force
         m.note = reason;
         return m;
     }
@@ -106,6 +107,7 @@ public class StockMovement {
     public static StockMovement expired(StockBatch batch, int units, String reference, String actor,
                                         String note, Instant at) {
         StockMovement m = new StockMovement(batch, Kind.EXPIRED, -units, actor, at);
+        m.unitPrice = batch.getProduct().getUnitPrice(); // the value written off, at the price in force
         m.reference = reference;
         m.note = note;
         return m;

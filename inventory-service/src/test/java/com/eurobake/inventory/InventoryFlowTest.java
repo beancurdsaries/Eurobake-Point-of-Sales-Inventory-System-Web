@@ -185,7 +185,9 @@ class InventoryFlowTest {
         assertThat(quantity(expiredBatch)).isZero();
         assertThat(ledgerTotal(expiredBatch)).isZero();
         mvc.perform(as(get("/api/inventory/movements").param("kind", "EXPIRED"), admin()))
-                .andExpect(jsonPath("$.content[0].quantity").value(-7));
+                .andExpect(jsonPath("$.content[0].quantity").value(-7))
+                // The write-off keeps the price, so the alerts page can show the value lost.
+                .andExpect(jsonPath("$.content[0].unitPrice").value(30.00));
     }
 
     @Test
