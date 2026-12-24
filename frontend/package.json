@@ -33,7 +33,7 @@
     "gulp-sass": "^6",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
-    "sass": "^1",
+    "sass": "^2",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   }
